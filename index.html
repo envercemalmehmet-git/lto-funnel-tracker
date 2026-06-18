@@ -9,7 +9,7 @@
     --bg:#f3f5fa; --card:#ffffff; --ink:#1a2230; --muted:#6b7689; --line:#e6e9f0;
     --navy:#243b53; --navy2:#2e4a6b; --accent:#3257d6; --accent-soft:#eaf0ff;
     --green:#15803d; --green-bg:#dcfce7; --amber:#b45309; --amber-bg:#fef3c7;
-    --red:#dc2626; --red-bg:#fee2e2; --na:#9aa4b2;
+    --red:#dc2626; --red-bg:#fee2e2; --na:#9aa4b2; --purple:#7c3aed;
     --shadow:0 1px 2px rgba(20,30,50,.06), 0 6px 18px rgba(20,30,50,.06);
     --radius:14px;
   }
@@ -29,8 +29,8 @@
   .brand .sub{font-size:12px;color:var(--muted);margin-top:1px}
   .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
   .snap{font-size:12px;color:var(--muted);margin-right:6px}
-  nav.tabs{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:4px;border-bottom:1px solid var(--line);background:var(--card)}
-  nav.tabs button{appearance:none;border:0;background:none;padding:13px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;font-family:inherit}
+  nav.tabs{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:4px;border-bottom:1px solid var(--line);background:var(--card);overflow-x:auto}
+  nav.tabs button{appearance:none;border:0;background:none;padding:13px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;font-family:inherit;white-space:nowrap}
   nav.tabs button:hover{color:var(--ink)}
   nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
   /* Buttons */
@@ -56,7 +56,9 @@
   /* KPI grid */
   .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
   .kgrid.sec{grid-template-columns:repeat(6,1fr)}
+  .kgrid.asc{grid-template-columns:repeat(4,1fr)}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kpi.flat{box-shadow:none;background:#fafbfe}
   .kpi .lbl{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
   .kpi .val{font-size:clamp(18px,3.4vw,26px);font-weight:780;margin-top:7px;letter-spacing:-.5px;overflow-wrap:anywhere}
   .kpi.small .val{font-size:clamp(15px,2.6vw,20px)}
@@ -67,13 +69,13 @@
   .chip.na{background:#eef1f7;color:var(--na)}
   .val.good{color:var(--green)} .val.bad{color:var(--red)}
   .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
-  @media(max-width:920px){.kgrid{grid-template-columns:repeat(2,1fr)}.kgrid.sec{grid-template-columns:repeat(3,1fr)}.dash-cols{grid-template-columns:1fr}}
+  @media(max-width:920px){.kgrid{grid-template-columns:repeat(2,1fr)}.kgrid.sec{grid-template-columns:repeat(3,1fr)}.kgrid.asc{grid-template-columns:repeat(2,1fr)}.dash-cols{grid-template-columns:1fr}}
   @media(max-width:600px){.kgrid.sec{grid-template-columns:repeat(2,1fr)}.kpi .lbl{letter-spacing:.2px}}
   /* Funnel + bars */
   .funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
   .funnel-bar{height:38px;border-radius:8px;display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:700;font-size:13px;min-width:64px;transition:.3s}
   .funnel-meta{font-size:12px;color:var(--muted);white-space:nowrap}
-  .funnel-label{width:130px;font-size:12.5px;font-weight:600;flex-shrink:0;text-align:right;color:var(--ink)}
+  .funnel-label{width:150px;font-size:12.5px;font-weight:600;flex-shrink:0;text-align:right;color:var(--ink)}
   .bar-row{margin-bottom:14px}
   .bar-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
   .bar-top .nm{font-weight:600}
@@ -103,7 +105,7 @@
   input,select,textarea{font-family:inherit;font-size:13.5px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);width:100%}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   textarea{resize:vertical;min-height:38px}
-  .form-actions{display:flex;gap:8px;margin-top:16px;align-items:center}
+  .form-actions{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}
   .sales-block{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:14px;margin-top:4px}
   .sales-block .lbl{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px}
   .sales-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
@@ -145,6 +147,7 @@
 <nav class="tabs" id="tabs">
   <button data-action="nav:dashboard">Dashboard</button>
   <button data-action="nav:daily">Daily Log</button>
+  <button data-action="nav:ascension">Ascension</button>
   <button data-action="nav:creative">Creative Log</button>
   <button data-action="nav:change">Change Log</button>
   <button data-action="nav:setup">Setup</button>
@@ -165,8 +168,14 @@ function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
 function todayStr(){const t=new Date();t.setHours(0,0,0,0);return fmtDate(t);}
 
 function load(){
-  try{const raw=localStorage.getItem(KEY); if(raw){state=JSON.parse(raw);return;}}catch(e){}
+  try{const raw=localStorage.getItem(KEY); if(raw){state=migrate(JSON.parse(raw));return;}}catch(e){}
   state=makeSampleData(); save();
+}
+function migrate(s){
+  s.settings=s.settings||{businessName:'Your Funnel',currency:'$',targetRoas:0.80,targetCpa:100};
+  s.offers=s.offers||[]; s.dailyLog=s.dailyLog||[];
+  s.creativeLog=s.creativeLog||[]; s.changeLog=s.changeLog||[]; s.ascension=s.ascension||[];
+  return s;
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
 
@@ -180,7 +189,9 @@ function makeSampleData(){
     {id:'oto1',type:'oto',name:'Career Compass Accelerator',price:97,target:0.15,active:true,pos:4},
     {id:'oto1ds',type:'oto_downsell',name:'Accelerator Lite',price:47,target:0.05,active:true,pos:5,parent:'oto1'},
     {id:'oto2',type:'oto',name:'1:1 Career Audit',price:197,target:0.10,active:true,pos:6},
-    {id:'oto2ds',type:'oto_downsell',name:'Group Audit Session',price:97,target:0.04,active:true,pos:7,parent:'oto2'}
+    {id:'oto2ds',type:'oto_downsell',name:'Group Audit Session',price:97,target:0.04,active:true,pos:7,parent:'oto2'},
+    {id:'mid',type:'mid_ticket',name:'Career Compass Coaching',price:497,target:null,active:true,pos:8},
+    {id:'high',type:'high_ticket',name:'Career Compass Mastermind',price:2997,target:null,active:true,pos:9}
   ];
   const daily=[];
   const t=new Date();t.setHours(0,0,0,0);
@@ -208,7 +219,14 @@ function makeSampleData(){
     {id:uid(),date:fmtDate(addDays(t,-20)),category:'Pricing',title:'Raised OB1 to $27',description:'Tested a higher anchor on the main bump.',hypothesis:'Higher price lifts AOV without hurting take rate.',status:'Kept',result:'AOV up ~$4, take rate held near 30%.'},
     {id:uid(),date:fmtDate(addDays(t,-9)),category:'Creative',title:'Launched GoldenHandcuffs hook',description:'New top-of-funnel angle on quitting.',hypothesis:'Relatable pain hook lowers CPC.',status:'Testing',result:''}
   ];
-  return {version:1,settings:{businessName:'Career Compass',currency:'$',targetRoas:0.80,targetCpa:100},offers,dailyLog:daily,creativeLog:creative,changeLog:changes};
+  const ascension=[
+    {id:uid(),buyer:'Buyer 001',feDate:fmtDate(addDays(t,-32)),midDate:fmtDate(addDays(t,-18)),midAmount:497,highDate:fmtDate(addDays(t,-4)),highAmount:2997,notes:''},
+    {id:uid(),buyer:'Buyer 002',feDate:fmtDate(addDays(t,-30)),midDate:fmtDate(addDays(t,-12)),midAmount:497,highDate:'',highAmount:null,notes:''},
+    {id:uid(),buyer:'Buyer 003',feDate:fmtDate(addDays(t,-26)),midDate:fmtDate(addDays(t,-20)),midAmount:497,highDate:fmtDate(addDays(t,-2)),highAmount:2997,notes:'Fast ascender'},
+    {id:uid(),buyer:'Buyer 004',feDate:fmtDate(addDays(t,-24)),midDate:fmtDate(addDays(t,-6)),midAmount:497,highDate:'',highAmount:null,notes:''},
+    {id:uid(),buyer:'Buyer 005',feDate:fmtDate(addDays(t,-15)),midDate:fmtDate(addDays(t,-3)),midAmount:497,highDate:'',highAmount:null,notes:''}
+  ];
+  return {version:2,settings:{businessName:'Career Compass',currency:'$',targetRoas:0.80,targetCpa:100},offers,dailyLog:daily,creativeLog:creative,changeLog:changes,ascension};
 }
 
 /* ---------------- Formatting ---------------- */
@@ -221,12 +239,22 @@ function money(v){
 function pct(v){return v==null||isNaN(v)?'—':(v*100).toFixed(1)+'%';}
 function xfmt(v){return v==null||isNaN(v)?'—':v.toFixed(2)+'x';}
 function num(v){return v==null||isNaN(v)?'—':Math.round(v).toLocaleString();}
+function dfmt(v){return v==null||isNaN(v)?'—':Math.round(v)+' days';}
 function pNum(v){return v===''||v==null?0:(+v||0);}
-const OTYPE={front_end:'Front-End',order_bump:'Order Bump',oto:'OTO',oto_downsell:'OTO Downsell'};
+const OTYPE={front_end:'Front-End',order_bump:'Order Bump',oto:'OTO',oto_downsell:'OTO Downsell',mid_ticket:'Mid-Ticket',high_ticket:'High-Ticket'};
+const FUNNEL_TYPES=['front_end','order_bump','oto','oto_downsell'];
 
 /* ---------------- Metrics ---------------- */
 function feId(){const f=state.offers.find(o=>o.type==='front_end');return f?f.id:'fe';}
-function activeMonetizers(){return state.offers.filter(o=>o.active&&o.type!=='front_end').sort((a,b)=>a.pos-b.pos);}
+function funnelOffers(){return state.offers.filter(o=>FUNNEL_TYPES.includes(o.type)).sort((a,b)=>a.pos-b.pos);}
+function activeFunnelOffers(){return funnelOffers().filter(o=>o.active);}
+function activeMonetizers(){return activeFunnelOffers().filter(o=>o.type!=='front_end');}
+function midOffer(){return state.offers.find(o=>o.type==='mid_ticket'&&o.active)||state.offers.find(o=>o.type==='mid_ticket');}
+function highOffer(){return state.offers.find(o=>o.type==='high_ticket'&&o.active)||state.offers.find(o=>o.type==='high_ticket');}
+function offerCodes(){const c={};let ob=0,oto=0;funnelOffers().forEach(o=>{if(o.type==='front_end')c[o.id]='FE';else if(o.type==='order_bump'){ob++;c[o.id]='OB'+ob;}else if(o.type==='oto'){oto++;c[o.id]='OTO'+oto;}else if(o.type==='oto_downsell'){c[o.id]='OTO'+(oto||1)+' DS';}});return c;}
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:null;}
+function daysBetween(a,b){if(!a||!b)return null;const d1=new Date(a),d2=new Date(b);if(isNaN(d1)||isNaN(d2))return null;return Math.round((d2-d1)/86400000);}
+
 function windowRows(){
   const rows=[...state.dailyLog];
   if(ui.win===0)return rows.sort((a,b)=>a.date<b.date?-1:1);
@@ -266,6 +294,25 @@ function rollup(rows){
   s.take={};state.offers.forEach(o=>{s.take[o.id]=s.fe?s.offer[o.id]/s.fe:null;});
   return s;
 }
+function ascensionStats(){
+  const A=state.ascension||[];
+  const all=rollup(state.dailyLog);
+  const feTotal=all.fe;
+  const mid=A.filter(b=>b.midDate), high=A.filter(b=>b.highDate);
+  const mp=midOffer(), hp=highOffer();
+  const midRev=mid.reduce((s,b)=>s+(b.midAmount!=null?b.midAmount:((mp&&mp.price)||0)),0);
+  const highRev=high.reduce((s,b)=>s+(b.highAmount!=null?b.highAmount:((hp&&hp.price)||0)),0);
+  const backRev=midRev+highRev;
+  return {
+    feTotal, midCount:mid.length, highCount:high.length, midRev, highRev, backRev,
+    midRate:feTotal?mid.length/feTotal:null, highRate:feTotal?high.length/feTotal:null,
+    gFEtoMid:avg(mid.map(b=>daysBetween(b.feDate,b.midDate)).filter(x=>x!=null)),
+    gMidToHigh:avg(high.map(b=>daysBetween(b.midDate,b.highDate)).filter(x=>x!=null)),
+    gFEtoHigh:avg(high.map(b=>daysBetween(b.feDate,b.highDate)).filter(x=>x!=null)),
+    trueRoas:all.adSpend?(all.netRev+backRev)/all.adSpend:null,
+    ltv:feTotal?(all.gross+backRev)/feTotal:null
+  };
+}
 /* status classes */
 function roasClass(v){const t=state.settings.targetRoas;if(v==null)return'na';return v>=t?'good':v>=t*0.7?'warn':'bad';}
 function cpaClass(v){const t=state.settings.targetCpa;if(v==null)return'na';return v<=t?'good':v<=t*1.3?'warn':'bad';}
@@ -283,6 +330,7 @@ function render(){
   const app=document.getElementById('app');
   if(ui.view==='dashboard')app.innerHTML=viewDashboard();
   else if(ui.view==='daily')app.innerHTML=viewDaily();
+  else if(ui.view==='ascension')app.innerHTML=viewAscension();
   else if(ui.view==='creative')app.innerHTML=viewCreative();
   else if(ui.view==='change')app.innerHTML=viewChange();
   else if(ui.view==='setup')app.innerHTML=viewSetup();
@@ -293,7 +341,7 @@ function render(){
 function kpi(lbl,val,opts={}){
   const cls=opts.cls?(' '+opts.cls):'';
   const chip=opts.chip?`<div class="chip ${opts.chipCls||'na'}">${opts.chip}</div>`:'';
-  return `<div class="kpi${opts.small?' small':''}"><div class="lbl">${lbl}</div><div class="val${cls}">${val}</div>${chip}</div>`;
+  return `<div class="kpi${opts.small?' small':''}${opts.flat?' flat':''}"><div class="lbl">${lbl}</div><div class="val${cls}">${val}</div>${chip}</div>`;
 }
 function viewDashboard(){
   const rows=windowRows();
@@ -329,6 +377,7 @@ function viewDashboard(){
       <div class="card"><div class="ch">Take Rates vs Target</div><div class="cb">${takeBars(s)}</div></div>
     </div>
     <div class="card"><div class="ch">Net Profit Trend <span class="muted" style="font-weight:500;font-size:12px">▎ markers = logged changes</span></div><div class="cb">${trendChart(rows)}</div></div>
+    ${ascensionSection()}
   </section>`;
 }
 function dashHead(winLabel){
@@ -373,6 +422,40 @@ function takeBars(s){
   });
   return html;
 }
+function ascensionSection(){
+  const hasMidHigh=state.offers.some(o=>(o.type==='mid_ticket'||o.type==='high_ticket')&&o.active);
+  const A=state.ascension||[];
+  if(!hasMidHigh && A.length===0)return '';
+  const a=ascensionStats();
+  const mid=midOffer(), high=highOffer();
+  const cards=
+    kpi('Back-End Revenue',money(a.backRev),{small:true,flat:true})
+   +kpi('True ROAS (incl. back-end)',xfmt(a.trueRoas),{small:true,flat:true})
+   +kpi('Blended LTV / buyer',money(a.ltv),{small:true,flat:true})
+   +kpi('Avg FE → High',dfmt(a.gFEtoHigh),{small:true,flat:true})
+   +kpi('Mid Buyers',num(a.midCount)+(a.midRate!=null?' · '+pct(a.midRate):''),{small:true,flat:true})
+   +kpi('High Buyers',num(a.highCount)+(a.highRate!=null?' · '+pct(a.highRate):''),{small:true,flat:true})
+   +kpi('Avg FE → Mid',dfmt(a.gFEtoMid),{small:true,flat:true})
+   +kpi('Avg Mid → High',dfmt(a.gMidToHigh),{small:true,flat:true});
+  const stages=[
+    {l:'Front-End Buyers',v:a.feTotal,c:'#15803d'},
+    {l:(mid?mid.name:'Mid-Ticket'),v:a.midCount,c:'#3257d6'},
+    {l:(high?high.name:'High-Ticket'),v:a.highCount,c:'#7c3aed'}
+  ];
+  const max=Math.max(a.feTotal,1);
+  let fhtml='';
+  stages.forEach((st,i)=>{
+    const w=Math.max(8,(st.v/max)*100);
+    let conv='';
+    if(i>0){const prev=stages[i-1].v;conv=prev?'<span class="funnel-meta">'+(st.v/prev*100).toFixed(1)+'% ascend</span>':'';}
+    fhtml+=`<div class="funnel-row"><div class="funnel-label">${esc(st.l)}</div><div class="funnel-bar" style="width:${w}%;background:${st.c}">${num(st.v)}</div>${conv}</div>`;
+  });
+  return `<div class="card" style="margin-top:18px"><div class="ch">Ascension Journey <span class="muted" style="font-weight:500;font-size:12px">all buyers · end-to-end</span></div><div class="cb">
+    <div class="kgrid asc" style="margin-bottom:20px">${cards}</div>
+    ${fhtml}
+    <div class="legend"><span>Ascension % is share of all front-end buyers. Time-to-ascend is averaged across buyers who reached each stage.</span></div>
+  </div></div>`;
+}
 function trendChart(rows){
   if(rows.length<2)return '<div class="muted">Log at least 2 days to see the trend.</div>';
   const W=1000,H=240,pad=34;
@@ -406,32 +489,41 @@ function trendChart(rows){
 function viewDaily(){
   const editing=ui.edit.daily;
   const r=editing?state.dailyLog.find(x=>x.id===editing):null;
-  const offs=state.offers.filter(o=>o.active).sort((a,b)=>a.pos-b.pos);
+  const offs=activeFunnelOffers();
+  const mons=offs.filter(o=>o.type!=='front_end');
+  const codes=offerCodes();
   const salesFields=offs.map(o=>`<div class="fld"><label>${esc(o.name)}${o.type==='front_end'?' (FE)':''}</label><input type="number" min="0" step="1" name="sale_${o.id}" value="${r&&r.sales?(r.sales[o.id]??''):''}" placeholder="0"></div>`).join('');
   const rows=[...state.dailyLog].sort((a,b)=>a.date<b.date?1:-1);
+  const colSpan=13+offs.length+mons.length;
   let body='';
-  if(rows.length===0)body=`<tr><td colspan="13" class="empty">No days logged yet. Use the form above.</td></tr>`;
+  if(rows.length===0)body=`<tr><td colspan="${colSpan}" class="empty">No days logged yet. Use the form above.</td></tr>`;
   rows.forEach(d=>{
     const m=rowMetrics(d);
+    const fe=(d.sales&&d.sales[feId()])||0;
+    const saleCells=offs.map(o=>`<td class="num">${num((d.sales&&d.sales[o.id])||0)}</td>`).join('');
+    const pctCells=mons.map(o=>{const v=fe?((d.sales&&d.sales[o.id])||0)/fe:null;const cls=takeClass(v,o.target);return `<td class="num ${cls==='good'?'cell-good':(cls==='bad'?'cell-bad':'')}">${pct(v)}</td>`;}).join('');
     body+=`<tr>
       <td>${d.date}</td>
       <td class="num">${money(d.adSpend)}</td>
       <td class="num">${num(d.impressions)}</td>
       <td class="num">${num(d.clicks)}</td>
-      <td class="num">${num(m.fe)}</td>
+      ${saleCells}
       <td class="num">${money(d.grossRevenue)}</td>
       <td class="num">${money(d.refunds)}</td>
       <td class="num">${pct(m.ctr)}</td>
       <td class="num">${money(m.cpc)}</td>
       <td class="num ${cpaClass(m.cpa)==='good'?'cell-good':(cpaClass(m.cpa)==='bad'?'cell-bad':'')}">${money(m.cpa)}</td>
       <td class="num">${money(m.aov)}</td>
+      ${pctCells}
       <td class="num ${roasClass(m.roas)==='good'?'cell-good':(roasClass(m.roas)==='bad'?'cell-bad':'')}">${xfmt(m.roas)}</td>
       <td class="num ${m.netProfit<0?'cell-bad':'cell-good'}">${money(m.netProfit)}</td>
       <td><button class="btn sm ghost" data-action="editDaily:${d.id}">Edit</button><button class="btn sm ghost danger" data-action="delDaily:${d.id}">✕</button></td>
     </tr>`;
   });
+  const saleHeads=offs.map(o=>`<th class="num" title="${esc(o.name)} — units sold">${esc(codes[o.id]||'')}</th>`).join('');
+  const pctHeads=mons.map(o=>`<th class="num" title="${esc(o.name)} — take rate (% of FE)">${esc(codes[o.id]||'')} %</th>`).join('');
   return `<section class="view">
-    <div class="page-head"><div><h2>Daily Log</h2><p>Fill in your Stripe + Meta numbers each day. Everything else calculates automatically.</p></div></div>
+    <div class="page-head"><div><h2>Daily Log</h2><p>Fill in your Stripe + Meta numbers each day — every other column auto-calculates. Scroll the table right → for all order-bump &amp; OTO columns.</p></div></div>
     <div class="card" style="margin-bottom:18px"><div class="ch">${editing?'Edit day':'Log a day'}</div><div class="cb">
       <form id="form-daily"><div class="form-grid">
         <div class="fld"><label>Date</label><input type="date" name="date" value="${r?r.date:todayStr()}" required></div>
@@ -441,14 +533,67 @@ function viewDaily(){
         <div class="fld"><label>Gross Revenue (${cur()}) — from Stripe</label><input type="number" step="0.01" min="0" name="grossRevenue" value="${r?r.grossRevenue:''}" placeholder="0.00"></div>
         <div class="fld"><label>Refunds (${cur()})</label><input type="number" step="0.01" min="0" name="refunds" value="${r?r.refunds:''}" placeholder="0.00"></div>
         <div class="fld full"><label>Notes</label><input type="text" name="notes" value="${r?esc(r.notes||''):''}" placeholder="Anything notable about today"></div>
-        <div class="sales-block"><div class="lbl">Units sold per offer</div><div class="sales-grid">${salesFields}</div></div>
+        <div class="sales-block"><div class="lbl">Units sold per offer (front-end, bumps &amp; OTOs)</div><div class="sales-grid">${salesFields}</div></div>
       </div>
       <div class="form-actions"><button type="submit" class="btn primary">${editing?'Save changes':'Add day'}</button>${editing?'<button type="button" class="btn" data-action="cancelEdit:daily">Cancel</button>':''}<span class="muted">Tip: enter 0 (not blank) on days with no spend or sales.</span></div>
       </form>
     </div></div>
     <div class="tbl-scroll"><table><thead><tr>
-      <th>Date</th><th class="num">Spend</th><th class="num">Impr.</th><th class="num">Clicks</th><th class="num">FE</th><th class="num">Gross</th><th class="num">Refunds</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">CPA</th><th class="num">AOV</th><th class="num">ROAS</th><th class="num">Net Profit</th><th></th>
+      <th>Date</th><th class="num">Spend</th><th class="num">Impr.</th><th class="num">Clicks</th>${saleHeads}<th class="num">Gross</th><th class="num">Refunds</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">CPA</th><th class="num">AOV</th>${pctHeads}<th class="num">ROAS</th><th class="num">Net Profit</th><th></th>
     </tr></thead><tbody>${body}</tbody></table></div>
+  </section>`;
+}
+
+/* ---------------- Ascension (buyer-level) ---------------- */
+function viewAscension(){
+  const editing=ui.edit.ascension;
+  const r=editing?state.ascension.find(x=>x.id===editing):null;
+  const mid=midOffer(), high=highOffer();
+  const midName=mid?mid.name:'Mid-Ticket', highName=high?high.name:'High-Ticket';
+  const rows=[...state.ascension].sort((a,b)=>((a.feDate||'')<(b.feDate||'')?1:-1));
+  let body='';
+  if(rows.length===0)body=`<tr><td colspan="9" class="empty">No back-end buyers logged yet. Add a buyer above as they ascend to your mid or high-ticket offer.</td></tr>`;
+  rows.forEach(b=>{
+    const fm=daysBetween(b.feDate,b.midDate), mh=daysBetween(b.midDate,b.highDate), fh=daysBetween(b.feDate,b.highDate);
+    const ltv=(b.midAmount||0)+(b.highAmount||0);
+    body+=`<tr>
+      <td><b>${esc(b.buyer||'—')}</b>${b.notes?'<div class="muted" style="white-space:normal;max-width:220px;margin-top:2px">'+esc(b.notes)+'</div>':''}</td>
+      <td>${b.feDate||'—'}</td>
+      <td>${b.midDate||'—'}</td>
+      <td>${b.highDate||'—'}</td>
+      <td class="num">${fm!=null?fm+'d':'—'}</td>
+      <td class="num">${mh!=null?mh+'d':'—'}</td>
+      <td class="num"><b>${fh!=null?fh+'d':'—'}</b></td>
+      <td class="num">${ltv?money(ltv):'—'}</td>
+      <td><button class="btn sm ghost" data-action="editAscension:${b.id}">Edit</button><button class="btn sm ghost danger" data-action="delAscension:${b.id}">✕</button></td>
+    </tr>`;
+  });
+  const noOffers=(!mid&&!high);
+  const a=ascensionStats();
+  const summary= rows.length? `<div class="kgrid asc" style="margin-bottom:18px">
+    ${kpi('Avg FE → Mid',dfmt(a.gFEtoMid),{small:true})}
+    ${kpi('Avg Mid → High',dfmt(a.gMidToHigh),{small:true})}
+    ${kpi('Avg FE → High',dfmt(a.gFEtoHigh),{small:true})}
+    ${kpi('Back-End Revenue',money(a.backRev),{small:true})}
+  </div>`:'';
+  return `<section class="view">
+    <div class="page-head"><div><h2>Ascension Tracker</h2><p>Log each buyer as they climb to your mid/high-ticket offers. Time-to-ascend calculates automatically from the dates you pick.</p></div></div>
+    ${noOffers?'<div class="note-bar">➕ Add a <b>Mid-Ticket</b> and/or <b>High-Ticket</b> offer in <b>Setup</b> to name these stages and auto-fill their prices.</div>':''}
+    ${summary}
+    <div class="card" style="margin-bottom:18px"><div class="ch">${editing?'Edit buyer':'Add a buyer'}</div><div class="cb">
+      <form id="form-ascension"><div class="form-grid">
+        <div class="fld"><label>Buyer (name / email / ID)</label><input type="text" name="buyer" value="${r?esc(r.buyer||''):''}" required placeholder="jane@email.com"></div>
+        <div class="fld"><label>Front-End date (entered funnel)</label><input type="date" name="feDate" value="${r?(r.feDate||''):''}"></div>
+        <div class="fld"><label>${esc(midName)} — date paid</label><input type="date" name="midDate" value="${r?(r.midDate||''):''}"></div>
+        <div class="fld"><label>${esc(midName)} amount (${cur()})</label><input type="number" step="0.01" min="0" name="midAmount" value="${r&&r.midAmount!=null?r.midAmount:''}" placeholder="${mid&&mid.price!=null?mid.price:'0.00'}"></div>
+        <div class="fld"><label>${esc(highName)} — date paid</label><input type="date" name="highDate" value="${r?(r.highDate||''):''}"></div>
+        <div class="fld"><label>${esc(highName)} amount (${cur()})</label><input type="number" step="0.01" min="0" name="highAmount" value="${r&&r.highAmount!=null?r.highAmount:''}" placeholder="${high&&high.price!=null?high.price:'0.00'}"></div>
+        <div class="fld full"><label>Notes</label><input type="text" name="notes" value="${r?esc(r.notes||''):''}" placeholder="Source, deal notes, payment plan, etc."></div>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn primary">${editing?'Save changes':'Add buyer'}</button>${editing?'<button type="button" class="btn" data-action="cancelEdit:ascension">Cancel</button>':''}<span class="muted">Leave a stage blank until they reach it.</span></div>
+      </form>
+    </div></div>
+    <div class="tbl-scroll"><table><thead><tr><th>Buyer</th><th>FE date</th><th>${esc(midName)}</th><th>${esc(highName)}</th><th class="num">FE→Mid</th><th class="num">Mid→High</th><th class="num">FE→High</th><th class="num">LTV</th><th></th></tr></thead><tbody>${body}</tbody></table></div>
   </section>`;
 }
 
@@ -529,6 +674,8 @@ function viewSetup(){
   const st=state.settings;
   const editing=ui.edit.offer;
   const o=editing?state.offers.find(x=>x.id===editing):null;
+  const isBackEnd=o&&(o.type==='mid_ticket'||o.type==='high_ticket');
+  const noTarget=o&&(o.type==='front_end'||isBackEnd);
   const offerRows=[...state.offers].sort((a,b)=>a.pos-b.pos).map(of=>`
     <div class="offer-row ${of.active?'':'badge-off'}">
       <span class="pill-type">${OTYPE[of.type]}</span>
@@ -551,18 +698,18 @@ function viewSetup(){
       </div><div class="form-actions"><button type="submit" class="btn primary">Save settings</button></div></form>
     </div></div>
 
-    <div class="card" style="margin-bottom:18px"><div class="ch">Offers <span class="muted" style="font-weight:500;font-size:12px">Front-End + bumps + OTOs + downsells. Leave one inactive to hide it everywhere.</span></div><div class="cb">
+    <div class="card" style="margin-bottom:18px"><div class="ch">Offers <span class="muted" style="font-weight:500;font-size:12px">Front-End · bumps · OTOs · downsells · mid &amp; high ticket. Set any one inactive to hide it everywhere.</span></div><div class="cb">
       ${offerRows}
       <div style="margin-top:18px;border-top:1px dashed var(--line);padding-top:16px">
         <div class="lbl" style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px">${editing?'Edit offer':'Add an offer'}</div>
         <form id="form-offer"><div class="form-grid">
-          <div class="fld"><label>Type</label><select name="type" ${o&&o.type==='front_end'?'disabled':''}>${opts2([['front_end','Front-End'],['order_bump','Order Bump'],['oto','OTO'],['oto_downsell','OTO Downsell']],o?o.type:'order_bump')}</select></div>
+          <div class="fld"><label>Type</label><select name="type" ${o&&o.type==='front_end'?'disabled':''}>${opts2([['front_end','Front-End'],['order_bump','Order Bump'],['oto','OTO'],['oto_downsell','OTO Downsell'],['mid_ticket','Mid-Ticket'],['high_ticket','High-Ticket']],o?o.type:'order_bump')}</select></div>
           <div class="fld"><label>Name</label><input type="text" name="name" value="${o?esc(o.name):''}" required placeholder="Offer name"></div>
           <div class="fld"><label>Price (${cur()})</label><input type="number" step="0.01" min="0" name="price" value="${o?o.price:''}" placeholder="0.00"></div>
-          <div class="fld"><label>Target Take Rate (%)</label><input type="number" step="0.1" min="0" name="target" value="${o&&o.target!=null?(o.target*100):''}" placeholder="e.g. 33" ${o&&o.type==='front_end'?'disabled':''}></div>
+          <div class="fld"><label>Target Take Rate (%)</label><input type="number" step="0.1" min="0" name="target" value="${o&&o.target!=null?(o.target*100):''}" placeholder="e.g. 33" ${noTarget?'disabled':''}></div>
           <div class="fld"><label>Active?</label><select name="active">${opts2([['1','Active (shown)'],['0','Inactive (hidden)']],o?(o.active?'1':'0'):'1')}</select></div>
         </div>
-        <div class="form-actions"><button type="submit" class="btn primary">${editing?'Save offer':'Add offer'}</button>${editing?'<button type="button" class="btn" data-action="cancelEdit:offer">Cancel</button>':''}</div>
+        <div class="form-actions"><button type="submit" class="btn primary">${editing?'Save offer':'Add offer'}</button>${editing?'<button type="button" class="btn" data-action="cancelEdit:offer">Cancel</button>':''}<span class="muted">Mid/high-ticket offers feed the Ascension tracker.</span></div>
         </form>
       </div>
     </div></div>
@@ -597,6 +744,8 @@ document.addEventListener('click',e=>{
   else if(a==='clearAll'){if(confirm('Delete ALL data and start fresh? This cannot be undone.')){state=blankState();save();ui.edit={};ui.view='setup';render();}}
   else if(a==='editDaily'){ui.edit.daily=arg;render();}
   else if(a==='delDaily'){if(confirm('Delete this day?')){state.dailyLog=state.dailyLog.filter(x=>x.id!==arg);save();render();}}
+  else if(a==='editAscension'){ui.edit.ascension=arg;render();}
+  else if(a==='delAscension'){if(confirm('Delete this buyer?')){state.ascension=state.ascension.filter(x=>x.id!==arg);save();render();}}
   else if(a==='editCreative'){ui.edit.creative=arg;render();}
   else if(a==='delCreative'){if(confirm('Delete this ad?')){state.creativeLog=state.creativeLog.filter(x=>x.id!==arg);save();render();}}
   else if(a==='editChange'){ui.edit.change=arg;render();}
@@ -612,6 +761,11 @@ document.addEventListener('submit',e=>{
     const rec={date:d.date,adSpend:pNum(d.adSpend),impressions:pNum(d.impressions),clicks:pNum(d.clicks),grossRevenue:pNum(d.grossRevenue),refunds:pNum(d.refunds),notes:d.notes||'',sales};
     if(ui.edit.daily){Object.assign(state.dailyLog.find(x=>x.id===ui.edit.daily),rec);delete ui.edit.daily;}
     else{const ex=state.dailyLog.find(x=>x.date===d.date);if(ex){if(!confirm('A row for '+d.date+' exists. Overwrite it?'))return;Object.assign(ex,rec);}else state.dailyLog.push({id:uid(),...rec});}
+  }
+  else if(f.id==='form-ascension'){
+    const rec={buyer:d.buyer,feDate:d.feDate||'',midDate:d.midDate||'',midAmount:d.midAmount===''?null:pNum(d.midAmount),highDate:d.highDate||'',highAmount:d.highAmount===''?null:pNum(d.highAmount),notes:d.notes||''};
+    if(ui.edit.ascension){Object.assign(state.ascension.find(x=>x.id===ui.edit.ascension),rec);delete ui.edit.ascension;}
+    else state.ascension.push({id:uid(),...rec});
   }
   else if(f.id==='form-creative'){
     const rec={launched:d.launched,killed:d.killed||'',name:d.name,type:d.type,hook:d.hook||'',status:d.status,spend:pNum(d.spend),notes:d.notes||''};
@@ -630,7 +784,8 @@ document.addEventListener('submit',e=>{
     state.settings.targetCpa=pNum(d.targetCpa);
   }
   else if(f.id==='form-offer'){
-    const rec={type:d.type,name:d.name,price:d.price===''?null:pNum(d.price),target:d.type==='front_end'||d.target===''?null:pNum(d.target)/100,active:d.active==='1'};
+    const backEnd=(d.type==='mid_ticket'||d.type==='high_ticket');
+    const rec={type:d.type,name:d.name,price:d.price===''?null:pNum(d.price),target:(d.type==='front_end'||backEnd||d.target==='')?null:pNum(d.target)/100,active:d.active==='1'};
     if(ui.edit.offer){const ex=state.offers.find(x=>x.id===ui.edit.offer);Object.assign(ex,rec);delete ui.edit.offer;}
     else{const maxPos=Math.max(0,...state.offers.map(o=>o.pos));state.offers.push({id:uid(),pos:maxPos+1,...rec});}
   }
@@ -639,7 +794,7 @@ document.addEventListener('submit',e=>{
 document.getElementById('importFile').addEventListener('change',e=>{
   const file=e.target.files[0];if(!file)return;
   const fr=new FileReader();
-  fr.onload=()=>{try{const data=JSON.parse(fr.result);if(!data.dailyLog||!data.offers)throw 0;if(confirm('Replace all current data with this backup?')){state=data;save();ui.edit={};render();}}catch(err){alert('That file does not look like a valid tracker backup.');}};
+  fr.onload=()=>{try{const data=JSON.parse(fr.result);if(!data.dailyLog||!data.offers)throw 0;if(confirm('Replace all current data with this backup?')){state=migrate(data);save();ui.edit={};render();}}catch(err){alert('That file does not look like a valid tracker backup.');}};
   fr.readAsText(file);e.target.value='';
 });
 function doExport(){
@@ -648,7 +803,7 @@ function doExport(){
   a.download=(state.settings.businessName||'tracker').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-backup-'+todayStr()+'.json';
   a.click();URL.revokeObjectURL(a.href);
 }
-function blankState(){return {version:1,settings:{businessName:'Your Funnel',currency:'$',targetRoas:0.80,targetCpa:100},offers:[{id:'fe',type:'front_end',name:'Front-End Offer',price:null,target:null,active:true,pos:0}],dailyLog:[],creativeLog:[],changeLog:[]};}
+function blankState(){return {version:2,settings:{businessName:'Your Funnel',currency:'$',targetRoas:0.80,targetCpa:100},offers:[{id:'fe',type:'front_end',name:'Front-End Offer',price:null,target:null,active:true,pos:0}],dailyLog:[],creativeLog:[],changeLog:[],ascension:[]};}
 
 /* ---------------- init ---------------- */
 load();render();
