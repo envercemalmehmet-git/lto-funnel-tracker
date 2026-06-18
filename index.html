@@ -71,6 +71,19 @@
   .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
   @media(max-width:920px){.kgrid{grid-template-columns:repeat(2,1fr)}.kgrid.sec{grid-template-columns:repeat(3,1fr)}.kgrid.asc{grid-template-columns:repeat(2,1fr)}.dash-cols{grid-template-columns:1fr}}
   @media(max-width:600px){.kgrid.sec{grid-template-columns:repeat(2,1fr)}.kpi .lbl{letter-spacing:.2px}}
+  /* Dashboard split (table + gauge) */
+  .dash-split{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin-bottom:18px}
+  @media(max-width:920px){.dash-split{grid-template-columns:1fr}}
+  .kpitbl{width:100%}
+  .kpitbl td:first-child{font-weight:600}
+  .kpitbl tr.kr-bold td{font-weight:800;color:var(--ink)}
+  .kc-good{background:var(--green-bg)!important;color:#0f5f2c}
+  .kc-warn{background:var(--amber-bg)!important;color:#8a4b06}
+  .kc-bad{background:var(--red-bg)!important;color:#b3261e}
+  .pstats{margin-top:16px;border-top:1px solid var(--line)}
+  .pstat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;border-bottom:1px solid var(--line)}
+  .pstat:last-child{border-bottom:0}
+  .pstat span{color:var(--muted)}
   /* Funnel + bars */
   .funnel-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
   .funnel-bar{height:38px;border-radius:8px;display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:700;font-size:13px;min-width:64px;transition:.3s}
@@ -346,35 +359,19 @@ function kpi(lbl,val,opts={}){
 function viewDashboard(){
   const rows=windowRows();
   const s=rollup(rows);
-  const tR=state.settings.targetRoas, tC=state.settings.targetCpa;
   const winLabel=ui.win===0?'All Time':('Last '+ui.win+' Days');
   if(state.dailyLog.length===0){
     return `<section class="view">${dashHead(winLabel)}<div class="card"><div class="empty"><div class="big">No data yet</div>Add your offers in <b>Setup</b>, then log your first day in <b>Daily Log</b>.</div></div></section>`;
   }
-  const pc=profitClass(s.netProfit), rc=roasClass(s.roas), cc=cpaClass(s.cpa);
-  const primary=
-    kpi('Net Profit',money(s.netProfit),{cls:pc==='good'?'good':(pc==='bad'?'bad':''),chip:pc==='good'?'Profitable':(pc==='bad'?'In the red':'Break-even'),chipCls:pc})
-   +kpi('ROAS',xfmt(s.roas),{chip:'Target '+xfmt(tR)+(rc==='good'?' ✓':' ✗'),chipCls:rc})
-   +kpi('CPA',money(s.cpa),{chip:'Target '+money(tC)+(cc==='good'?' ✓':' ✗'),chipCls:cc})
-   +kpi('Front-End Sales',num(s.fe))
-   +kpi('Gross Revenue',money(s.gross))
-   +kpi('Net Revenue',money(s.netRev))
-   +kpi('Ad Spend',money(s.adSpend))
-   +kpi('AOV',money(s.aov));
-  const secondary=
-    kpi('Impressions',num(s.impressions),{small:true})
-   +kpi('Clicks',num(s.clicks),{small:true})
-   +kpi('CTR',pct(s.ctr),{small:true})
-   +kpi('CPC',money(s.cpc),{small:true})
-   +kpi('Refunds',money(s.refunds),{small:true})
-   +kpi('Days Tracked',num(s.days),{small:true});
   return `<section class="view">
     ${dashHead(winLabel)}
-    <div class="kgrid">${primary}</div>
-    <div class="kgrid sec">${secondary}</div>
+    <div class="dash-split">
+      <div class="card"><div class="ch">Top-Line KPIs <span class="muted" style="font-weight:500;font-size:12px">all windows · colour = vs target</span></div><div class="cb">${kpiTable()}</div></div>
+      <div class="card"><div class="ch">ROAS · ${winLabel}</div><div class="cb">${gauge(s.roas,state.settings.targetRoas)}${periodStats(s)}</div></div>
+    </div>
     <div class="dash-cols">
-      <div class="card"><div class="ch">Acquisition Funnel</div><div class="cb">${acqFunnel(s)}</div></div>
-      <div class="card"><div class="ch">Take Rates vs Target</div><div class="cb">${takeBars(s)}</div></div>
+      <div class="card"><div class="ch">Funnel Conversion · ${winLabel}</div><div class="cb">${funnelChart(s)}</div></div>
+      <div class="card"><div class="ch">Take Rates vs Target · ${winLabel}</div><div class="cb">${takeBars(s)}</div></div>
     </div>
     <div class="card"><div class="ch">Net Profit Trend <span class="muted" style="font-weight:500;font-size:12px">▎ markers = logged changes</span></div><div class="cb">${trendChart(rows)}</div></div>
     ${ascensionSection()}
@@ -390,21 +387,83 @@ function dashHead(winLabel){
     </div>
   </div>`;
 }
-function acqFunnel(s){
-  const stages=[
-    {l:'Impressions',v:s.impressions,c:'#3257d6'},
-    {l:'Clicks',v:s.clicks,c:'#2e7fd6'},
-    {l:'Front-End Sales',v:s.fe,c:'#15803d'}
+function rollupWin(days){
+  let rows=[...state.dailyLog];
+  if(days!==0){const cut=fmtDate(addDays(new Date(),-(days-1)));rows=rows.filter(r=>r.date>=cut);}
+  return rollup(rows);
+}
+function kpiTable(){
+  const W=[rollupWin(7),rollupWin(30),rollupWin(0)];
+  const defs=[
+    {l:'Ad Spend',f:s=>money(s.adSpend)},
+    {l:'Impressions',f:s=>num(s.impressions)},
+    {l:'Clicks',f:s=>num(s.clicks)},
+    {l:'CTR',f:s=>pct(s.ctr)},
+    {l:'CPC',f:s=>money(s.cpc)},
+    {l:'Front-End Sales',f:s=>num(s.fe),bold:1},
+    {l:'CPA',f:s=>money(s.cpa),c:s=>cpaClass(s.cpa)},
+    {l:'Gross Revenue',f:s=>money(s.gross),bold:1},
+    {l:'Refunds',f:s=>money(s.refunds),c:s=>s.refunds>0?'bad':null},
+    {l:'Net Revenue',f:s=>money(s.netRev),bold:1},
+    {l:'AOV',f:s=>money(s.aov)},
+    {l:'ROAS',f:s=>xfmt(s.roas),c:s=>roasClass(s.roas),bold:1},
+    {l:'Net Profit',f:s=>money(s.netProfit),c:s=>profitClass(s.netProfit),bold:1}
   ];
-  const max=Math.max(s.impressions,1);
+  let body='';
+  defs.forEach(d=>{
+    let cells='';
+    W.forEach(s=>{const cl=d.c?d.c(s):null;const k=cl==='good'?'kc-good':cl==='warn'?'kc-warn':cl==='bad'?'kc-bad':'';cells+=`<td class="num ${k}">${d.f(s)}</td>`;});
+    body+=`<tr class="${d.bold?'kr-bold':''}"><td>${d.l}</td>${cells}</tr>`;
+  });
+  return `<div style="overflow-x:auto"><table class="kpitbl"><thead><tr><th>Metric</th><th class="num">Last 7 Days</th><th class="num">Last 30 Days</th><th class="num">All Time</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function periodStats(s){
+  const list=[
+    ['Net Profit',money(s.netProfit),profitClass(s.netProfit)],
+    ['Gross Revenue',money(s.gross),null],
+    ['Net Revenue',money(s.netRev),null],
+    ['Ad Spend',money(s.adSpend),null],
+    ['Front-End Sales',num(s.fe),null],
+    ['CPA',money(s.cpa),cpaClass(s.cpa)],
+    ['AOV',money(s.aov),null]
+  ];
+  return '<div class="pstats">'+list.map(([l,v,c])=>`<div class="pstat"><span>${l}</span><b class="${c==='good'?'cell-good':(c==='bad'?'cell-bad':'')}">${v}</b></div>`).join('')+'</div>';
+}
+function gauge(roas,target){
+  target=target||0.0001;
+  const cx=100,cy=104,r=80,sw=18;
+  const max=Math.max(target*2,(roas||0)*1.15,target+0.5,1);
+  const ang=v=>180-(Math.min(Math.max(v,0),max)/max)*180;
+  const pt=(v,rr)=>{const a=ang(v)*Math.PI/180;return [cx+rr*Math.cos(a),cy-rr*Math.sin(a)];};
+  const arc=(v1,v2,color)=>{const[x1,y1]=pt(v1,r);const[x2,y2]=pt(v2,r);return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${sw}"/>`;};
+  const z=arc(0,target*0.7,'#dc2626')+arc(target*0.7,target,'#eab308')+arc(target,max,'#15803d');
+  const[nx,ny]=pt(roas||0,r-8);
+  const[tx1,ty1]=pt(target,r+5);const[tx2,ty2]=pt(target,r-sw-2);
+  return `<svg viewBox="0 0 200 134" style="width:100%;max-width:280px;display:block;margin:0 auto">
+    ${z}
+    <line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#1a2230" stroke-width="2"/>
+    <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#1a2230" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="#1a2230"/>
+    <text x="${cx}" y="${cy+27}" text-anchor="middle" font-size="25" font-weight="800" fill="#1a2230">${xfmt(roas)}</text>
+    <text x="${cx}" y="${cy+43}" text-anchor="middle" font-size="10" fill="#6b7689">Target ${xfmt(state.settings.targetRoas)}</text>
+  </svg>`;
+}
+function funnelColor(i,n){const t=n<=1?0:i/(n-1);const c1=[31,58,138],c2=[86,190,200];const c=c1.map((v,k)=>Math.round(v+(c2[k]-v)*t));return `rgb(${c[0]},${c[1]},${c[2]})`;}
+function funnelChart(s){
+  const offs=activeMonetizers();
+  const stages=[{l:'Clicks',full:'Clicks',p:s.ctr},{l:'Front-End Sales',full:'Front-End Sales',p:(s.clicks?s.fe/s.clicks:null)}];
+  let ob=0,oto=0;
+  offs.forEach(o=>{let l;if(o.type==='order_bump'){ob++;l='Order Bump '+ob;}else if(o.type==='oto'){oto++;l='OTO '+oto;}else if(o.type==='oto_downsell'){l='OTO '+(oto||1)+' DS';}else l=o.name;stages.push({l:l,full:o.name,p:s.take[o.id]});});
+  const n=stages.length, W=440, bandH=44, gap=4, H=n*(bandH+gap), maxW=410, minW=130;
   let html='';
   stages.forEach((st,i)=>{
-    const w=Math.max(8,(st.v/max)*100);
-    let conv='';
-    if(i>0){const prev=stages[i-1].v;conv=prev?'<span class="funnel-meta">'+ (st.v/prev*100).toFixed(1)+'% of above</span>':'';}
-    html+=`<div class="funnel-row"><div class="funnel-label">${st.l}</div><div class="funnel-bar" style="width:${w}%;background:${st.c}">${num(st.v)}</div>${conv}</div>`;
+    const tw=maxW-(maxW-minW)*(i/n), bw=maxW-(maxW-minW)*((i+1)/n), y=i*(bandH+gap), cx=W/2, col=funnelColor(i,n);
+    html+=`<polygon points="${(cx-tw/2).toFixed(1)},${y} ${(cx+tw/2).toFixed(1)},${y} ${(cx+bw/2).toFixed(1)},${y+bandH} ${(cx-bw/2).toFixed(1)},${y+bandH}" fill="${col}"><title>${esc(st.full)}</title></polygon>`;
+    html+=`<text x="${cx}" y="${y+bandH/2-1}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(st.l)}</text>`;
+    html+=`<text x="${cx}" y="${y+bandH/2+14}" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(255,255,255,.92)">${pct(st.p)}</text>`;
   });
-  return html;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${html}</svg>
+  <div class="legend"><span>Clicks = CTR · Front-End = % of clicks · bumps &amp; OTOs = % of front-end buyers</span></div>`;
 }
 function takeBars(s){
   const offs=activeMonetizers();
